@@ -1,0 +1,30 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam defaultFontSize 16
+skinparam nodesep 22
+skinparam ranksep 24
+
+title MCP Tasks 扩展的生命周期边界
+
+rectangle "<b>1  能力协商</b>\nClient 在每个请求中声明\nio.modelcontextprotocol/tasks\nServer 决定返回普通结果还是 Task" as Negotiate
+
+rectangle "<b>2  创建确认</b>\n先把 working 写入 Task Store\n确认 tasks/get 已经可查\n再返回 CreateTaskResult + taskId" as Create
+
+rectangle "<b>3  轮询与补充输入</b>\nClient 按 pollIntervalMs 调 tasks/get\ninput_required：按 key 去重\ntasks/update 的空确认允许状态暂未变化" as Poll
+
+rectangle "<b>4  协作式取消</b>\ntasks/cancel 的空确认只表示收到意图\nWorker 可能已完成，也可能继续运行\n需要终态时继续 tasks/get" as Cancel
+
+rectangle "<b>5  终态分层</b>\ncompleted(result)：isError 仍可能为 true\nfailed(error)：只表示 JSON-RPC error\ncancelled：已经观察到取消终态" as Terminal
+
+Negotiate -down-> Create : tools/call
+Create -down-> Poll : taskId
+Poll -down-> Cancel : 可选
+Cancel -down-> Terminal : DetailedTask
+
+@enduml
