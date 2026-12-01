@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontColor #142536
+skinparam defaultFontSize 15
+skinparam ArrowColor #405D72
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #7895A8
+  DiamondBackgroundColor #FDF1D5
+  DiamondBorderColor #A87B30
+  StartColor #386680
+  EndColor #386680
+}
+
+start
+:工作台 → 远端调度 Agent\nA2A 发起请求，携带渲染能力;
+:远端创建 Task 并等待输入\n状态消息包含 A2UI 表单;
+:工作台渲染预览\n记录 surfaceId 对应的 taskId;
+:用户提交确认\nA2UI action 随 A2A 消息回到原 Task;
+if (权限与计划版本仍有效？) then (有效)
+  :确认记录按业务操作 ID 去重\n调度服务返回补数实例;
+else (失效)
+  :拒绝旧确认\n引导用户获取当前预览;
+endif
+stop
+@enduml
